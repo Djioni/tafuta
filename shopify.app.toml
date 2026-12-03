@@ -1,0 +1,35 @@
+# Shopify app configuration — only needed to run Tafuta as your own Shopify app.
+# Replace client_id, handle and every URL, then ship with `shopify app deploy`.
+name = "Tafuta: AI Search Bar"
+client_id = "YOUR_SHOPIFY_CLIENT_ID"
+handle = "tafuta"
+application_url = "https://search.example.com"
+# The search bar lives in the storefront, not the admin.
+embedded = false
+extension_directories = ["extensions/*"]
+
+[access_scopes]
+# read_products resolves product URLs and builds the store vocabulary.
+# write_app_proxy registers the /apps/smart-search proxy below.
+scopes = "read_products,write_app_proxy"
+# Do not add use_legacy_install_flow: it fails Shopify's
+# "authenticates immediately after install" review check.
+
+[auth]
+redirect_urls = [
+  "https://search.example.com/shopify/oauth/callback"
+]
+
+# Shopify signs every request forwarded from {shop}/apps/smart-search/* to
+# /storefront/proxy/*; that signature is what mints a storefront AI session.
+[app_proxy]
+url = "https://search.example.com/storefront/proxy"
+prefix = "apps"
+subpath = "smart-search"
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+  uri = "https://search.example.com/shopify/webhooks/compliance"

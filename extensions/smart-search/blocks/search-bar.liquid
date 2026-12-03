@@ -1,0 +1,161 @@
+{%- liquid
+  assign ss_placeholder = block.settings.placeholder
+  if ss_placeholder == blank or ss_placeholder == "Describe what you're looking for…"
+    assign ss_placeholder = 'smart_search.placeholder' | t
+  endif
+  assign ss_submit = block.settings.submit_label
+  if ss_submit == blank or ss_submit == 'Search'
+    assign ss_submit = 'smart_search.submit' | t
+  endif
+  assign ss_hint = block.settings.hint
+  if ss_hint == blank or ss_hint == 'Press Enter for an AI answer'
+    assign ss_hint = 'smart_search.hint' | t
+  endif
+-%}
+{%- comment -%}
+  Tafuta: AI Search Bar — app block.
+
+  The merchant places this in any section from the theme editor. It carries no
+  API key: the block sends the shop's own domain and the service resolves the
+  installation from it, so the block works the moment the app is installed with
+  nothing to copy or configure.
+{%- endcomment -%}
+
+<div
+  class="smartsearch"
+  data-smartsearch
+  data-shop="{{ shop.permanent_domain }}"
+  data-api="{{ block.settings.api_base | default: 'https://search.example.com' }}"
+  data-limit="{{ block.settings.result_count }}"
+  data-ai="{{ block.settings.ai_answer }}"
+  data-thinking-text="{{ 'smart_search.thinking' | t | escape }}"
+  data-empty-text="{{ 'smart_search.empty' | t | escape }}"
+  data-error-text="{{ 'smart_search.unavailable' | t | escape }}"
+  data-ai-offline-text="{{ 'smart_search.ai_offline' | t | escape }}"
+  data-out-text="{{ 'smart_search.out_of_stock' | t | escape }}"
+  data-proxy-path="{{ block.settings.proxy_path | default: '/apps/smart-search' }}"
+  style="
+    --ss-accent: {{ block.settings.accent }};
+    --ss-radius: {{ block.settings.corner_radius }}px;
+    --ss-max: {{ block.settings.max_width }}px;
+  "
+>
+  <form class="smartsearch__form" role="search" data-smartsearch-form>
+    <svg class="smartsearch__icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+    </svg>
+    <label class="smartsearch__label" for="smartsearch-input-{{ block.id }}">
+      {{ ss_placeholder }}
+    </label>
+    <input
+      id="smartsearch-input-{{ block.id }}"
+      class="smartsearch__input"
+      type="search"
+      autocomplete="off"
+      placeholder="{{ ss_placeholder }}"
+      data-smartsearch-input
+    >
+    <button class="smartsearch__submit" type="submit" data-smartsearch-submit>
+      {{ ss_submit }}
+    </button>
+  </form>
+
+  {%- if block.settings.show_hint -%}
+    <p class="smartsearch__hint">{{ ss_hint }}</p>
+  {%- endif -%}
+
+  <div class="smartsearch__results" data-smartsearch-results hidden>
+    <p class="smartsearch__answer" data-smartsearch-answer role="status" aria-live="polite" hidden></p>
+    <ul class="smartsearch__grid" data-smartsearch-grid></ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "AI search bar",
+  "target": "section",
+  "stylesheet": "smart-search.css",
+  "javascript": "smart-search.js",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder text",
+      "default": "Describe what you're looking for…"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Button label",
+      "default": "Search"
+    },
+    {
+      "type": "checkbox",
+      "id": "ai_answer",
+      "label": "Write an AI answer on submit",
+      "info": "Typing always shows products and is never charged. Only submitted questions use an AI search from your plan.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hint",
+      "label": "Show the hint under the bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "Hint text",
+      "default": "Press Enter for an AI answer"
+    },
+    {
+      "type": "range",
+      "id": "result_count",
+      "label": "Products to show",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent colour",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "min": 320,
+      "max": 1200,
+      "step": 40,
+      "unit": "px",
+      "default": 720
+    },
+    {
+      "type": "text",
+      "id": "api_base",
+      "label": "API endpoint",
+      "info": "Base URL of your Tafuta API."
+    },
+    {
+      "type": "text",
+      "id": "proxy_path",
+      "label": "App proxy path",
+      "info": "Leave blank unless you customised the app proxy prefix in your Shopify admin. Must match it exactly, e.g. /apps/smart-search."
+    }
+  ]
+}
+{% endschema %}

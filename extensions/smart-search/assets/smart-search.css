@@ -1,0 +1,44 @@
+/* Smart Search AI — theme app extension.
+   Scoped under .smartsearch so nothing here can reach a merchant's own styles,
+   and every colour derives from the block settings rather than a fixed palette,
+   so the bar sits inside whatever theme it lands in. */
+.smartsearch{max-width:var(--ss-max,720px);margin:0 auto;font-size:16px;line-height:1.5}
+.smartsearch *{box-sizing:border-box}
+.smartsearch__form{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border:1px solid currentColor;border-radius:var(--ss-radius,8px);
+  background:transparent;color:inherit}
+.smartsearch__form:focus-within{outline:2px solid var(--ss-accent,#1a1a1a);outline-offset:2px}
+.smartsearch__icon{flex:none;opacity:.55}
+/* visible to screen readers only: the placeholder is not a label */
+.smartsearch__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.smartsearch__input{flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font:inherit;color:inherit;padding:4px 0}
+.smartsearch__input::-webkit-search-cancel-button{display:none}
+.smartsearch__submit{flex:none;border:0;border-radius:calc(var(--ss-radius,8px) - 2px);
+  background:var(--ss-accent,#1a1a1a);color:#fff;font:inherit;font-size:14px;
+  font-weight:600;padding:8px 16px;cursor:pointer}
+.smartsearch__submit[disabled]{opacity:.5;cursor:default}
+.smartsearch__hint{margin:8px 2px 0;font-size:13px;opacity:.6}
+.smartsearch__results{margin-top:16px;border:1px solid currentColor;
+  border-radius:var(--ss-radius,8px);overflow:hidden}
+.smartsearch__answer{margin:0;padding:14px 16px;font-size:15px;
+  border-bottom:1px solid currentColor;opacity:.95}
+.smartsearch__answer[data-state="pending"]{opacity:.55}
+.smartsearch__grid{list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.smartsearch__item{padding:14px 16px;border-right:1px solid currentColor;
+  border-bottom:1px solid currentColor;min-width:0}
+.smartsearch__item a{color:inherit;text-decoration:none;display:block}
+.smartsearch__item a:hover .smartsearch__name{text-decoration:underline}
+.smartsearch__media{display:block;width:100%;aspect-ratio:1;object-fit:cover;
+  border-radius:calc(var(--ss-radius,8px) - 4px);margin-bottom:10px;background:currentColor;opacity:.9}
+.smartsearch__name{font-size:14px;font-weight:500;margin-bottom:4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smartsearch__price{font-size:14px}
+.smartsearch__stock{font-size:12px;margin-top:6px;opacity:.7}
+.smartsearch__empty{padding:28px 16px;text-align:center;opacity:.6;grid-column:1/-1}
+@media (prefers-reduced-motion:no-preference){
+  .smartsearch__results{animation:ss-in .18s ease-out}
+  @keyframes ss-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}

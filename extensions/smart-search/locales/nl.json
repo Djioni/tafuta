@@ -1,0 +1,13 @@
+{
+  "smart_search": {
+    "placeholder": "Beschrijf wat je zoekt…",
+    "submit": "Zoeken",
+    "thinking": "Je vraag wordt gelezen…",
+    "hint": "Druk op Enter voor een AI-antwoord",
+    "empty": "Geen resultaten gevonden.",
+    "unavailable": "Zoeken is nu niet beschikbaar.",
+    "ai_offline": "AI-antwoorden zijn nu niet beschikbaar – we tonen passende producten.",
+    "in_stock": "Op voorraad",
+    "out_of_stock": "Niet op voorraad"
+  }
+}

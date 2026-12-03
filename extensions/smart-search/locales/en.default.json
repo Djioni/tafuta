@@ -1,0 +1,13 @@
+{
+  "smart_search": {
+    "placeholder": "Describe what you're looking for…",
+    "submit": "Search",
+    "thinking": "Reading your question…",
+    "hint": "Press Enter for an AI answer",
+    "empty": "Nothing matched that.",
+    "unavailable": "Search is unavailable right now.",
+    "ai_offline": "AI answers are unavailable right now — showing matching products.",
+    "in_stock": "In stock",
+    "out_of_stock": "Out of stock"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "smart_search": {
+    "placeholder": "Describe lo que buscas…",
+    "submit": "Buscar",
+    "thinking": "Leyendo tu pregunta…",
+    "hint": "Pulsa Intro para obtener una respuesta de IA",
+    "empty": "No hay resultados para esa búsqueda.",
+    "unavailable": "La búsqueda no está disponible en este momento.",
+    "ai_offline": "Las respuestas de IA no están disponibles en este momento: mostramos los productos que coinciden.",
+    "in_stock": "En stock",
+    "out_of_stock": "Agotado"
+  }
+}

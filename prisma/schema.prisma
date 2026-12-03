@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Managed by auth-service but needed here to prevent db push from dropping it
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  tenantId  String?
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+}
+
+model Tenant {
+  id                               String    @id @default(uuid())
+  name                             String
+  apiKey                           String    @unique
+  platform                         String?
+  plan                             String    @default("trial")
+  webhookUrl                       String?
+  baseProductUrl                   String?
+  // Shopify storefront domain. Its presence is what routes a tenant's
+  // searches through Storefront MCP instead of the indexed catalog.
+  shopDomain                       String?   @unique
+  // Offline Admin API token from the OAuth install. Not needed for MCP
+  // search, but it is what proves the merchant authorised this app.
+  shopAccessToken                  String?
+  shopScopes                       String?
+  // Offline tokens now expire after an hour and rotate on refresh, so the
+  // refresh token and both expiries are stored alongside the access token.
+  shopRefreshToken                 String?
+  shopTokenExpiresAt               DateTime?
+  shopRefreshExpiresAt             DateTime?
+  installedAt                      DateTime?
+  themeBlockActivatedAt            DateTime?
+  firstSearchAt                    DateTime?
+  shopSubscriptionId               String?
+  shopSubscriptionStatus           String?
+  shopSubscriptionPlan             String?
+  shopSubscriptionTest             Boolean?
+  shopSubscriptionCurrentPeriodEnd DateTime?
+  paidActiveAt                     DateTime?
+  paidActivePlan                   String?
+  bgColor                          String?   @default("#000000")
+  settings                         Json?
+  createdAt                        DateTime  @default(now())
+  updatedAt                        DateTime  @updatedAt
+
+  users                User[]
+  products             Product[]
+  catalogJobs          CatalogJob[]
+  searchUsage          SearchUsage[]
+  aiSearchReservations AiSearchReservation[]
+  storefrontRateLimits StorefrontRateLimit[]
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  tenantId    String
+  sku         String
+  name        String
+  description String?
+  category    String?
+  brand       String?
+  price       Float
+  currency    String   @default("EUR")
+  imageUrl    String?
+  productUrl  String?
+  attributes  Json?
+  tags        String[]
+  inStock     Boolean  @default(true)
+  pineconeId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+}
+
+model CatalogJob {
+  id            String    @id @default(uuid())
+  tenantId      String
+  fileName      String
+  gcsPath       String
+  status        String    @default("pending")
+  totalProducts Int       @default(0)
+  processed     Int       @default(0)
+  errors        Int       @default(0)
+  errorLog      Json?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+}
+
+/// Search metering. AI searches are counted; free retrieval is not, because
+/// only the model calls cost money. `period` is "trial" for the lifetime trial
+/// allowance and "YYYY-MM" for a paid plan's monthly allowance.
+model SearchUsage {
+  id          String    @id @default(uuid())
+  tenantId    String
+  period      String
+  count       Int       @default(0)
+  exhaustedAt DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, period])
+}
+
+model AiSearchReservation {
+  id          String    @id @default(uuid())
+  tenantId    String
+  period      String
+  status      String    @default("pending")
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, period, status, expiresAt])
+}
+
+model StorefrontRateLimit {
+  id          String   @id @default(uuid())
+  tenantId    String
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key, windowStart])
+  @@index([windowStart])
+}
+
+/// A visitor who asked for demo-store access from the landing page. The row
+/// is the lead, and its `clientKey` (a salted hash of the caller's address)
+/// is what rate-limits the endpoint — no separate counter table.
+model DemoRequest {
+  id         String   @id @default(uuid())
+  email      String
+  name       String?
+  shopDomain String?
+  clientKey  String
+  /// "demo" = asked for the demo store; "csv" = uploaded their own catalogue.
+  source     String   @default("demo")
+  /// The trial tenant created for a CSV upload, so the lead and the sandbox
+  /// it produced can be found from each other.
+  tenantId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([clientKey, createdAt])
+  @@index([email])
+}

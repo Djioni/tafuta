@@ -1,0 +1,13 @@
+{
+  "smart_search": {
+    "placeholder": "Beschreibe, wonach du suchst…",
+    "submit": "Suchen",
+    "thinking": "Deine Frage wird gelesen…",
+    "hint": "Enter drücken für eine KI-Antwort",
+    "empty": "Dazu wurde nichts gefunden.",
+    "unavailable": "Die Suche ist gerade nicht verfügbar.",
+    "ai_offline": "KI-Antworten sind gerade nicht verfügbar – passende Produkte werden angezeigt.",
+    "in_stock": "Auf Lager",
+    "out_of_stock": "Nicht vorrätig"
+  }
+}
