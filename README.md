@@ -53,7 +53,7 @@ clickable results.
 
 | | **Self-hosted** | **Shopify app** | **Managed by us** |
 | --- | --- | --- | --- |
-| Price | Free (Elastic License 2.0) | Free to install, plans from $19/mo | On quote |
+| Price | Free (Elastic License 2.0) | Free to install, plans from $19/mo | On request |
 | Who runs the server | You | Us | Us |
 | Setup | `docker compose up` | One click from the App Store | We do it for you |
 | Your catalog | CSV / JSON upload | Read live from Shopify | Any source |
@@ -70,12 +70,10 @@ Don't want to run servers, or need it done right the first time? We offer:
   your catalog, and wire the widget into your theme.
 - **Testing & tuning** — we test search quality on your real catalog and tune it
   for your vocabulary before you go live.
-- **Shopify store setup** — new on Shopify? We help you set up your store and
-  launch with AI search from day one.
 - **Annual license & maintenance** — a yearly plan for teams that self-host but
   want updates, security fixes and a direct line to the maintainers.
 
-**Contact:** [hello@agentic-team-ai.com](mailto:hello@agentic-team-ai.com?subject=Tafuta%20services) — tell us your platform and catalog size, we reply with a quote.
+**Contact:** [hello@agentic-team-ai.com](mailto:hello@agentic-team-ai.com?subject=Tafuta%20services) — tell us your platform and catalog size, we get back to you.
 
 ## How it works
 
