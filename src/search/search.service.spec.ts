@@ -92,3 +92,38 @@ describe('SearchService', () => {
     });
   });
 });
+
+describe('SearchService suggestions come from the catalogue', () => {
+  const make = (findMany: jest.Mock) =>
+    new SearchService({} as any, {} as any, {} as any, { product: { findMany } } as any);
+
+  it('suggests real product names matching what was typed, deduplicated', async () => {
+    const findMany = jest.fn().mockResolvedValue([
+      { name: 'Merino Beanie' }, { name: 'merino beanie' }, { name: 'Merino Base Layer' },
+    ]);
+    await expect(make(findMany).suggest('t1', ' merino ')).resolves.toEqual(['Merino Beanie', 'Merino Base Layer']);
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ tenantId: 't1' }),
+    }));
+  });
+
+  it('never invents phrasing and skips queries too short to match', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    await expect(make(findMany).suggest('t1', 'x')).resolves.toEqual([]);
+    expect(findMany).not.toHaveBeenCalled();
+    await expect(make(findMany).suggest('t1', 'zzz')).resolves.toEqual([]);
+  });
+
+  it('narrowing suggestions are the matched products’ other categories', () => {
+    const service = make(jest.fn());
+    const env = service.envelope(
+      [
+        { category: 'Jackets' }, { category: 'Hats' }, { category: 'hats' }, { category: null }, { category: 'Gloves' },
+      ] as any,
+      { searchQuery: 'warm', filters: { category: 'Jackets' } },
+      Date.now(),
+      'warm',
+    );
+    expect(env.suggestions).toEqual(['Hats', 'Gloves']);
+  });
+});

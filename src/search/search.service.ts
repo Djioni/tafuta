@@ -110,7 +110,7 @@ export class SearchService {
         inStock: p.inStock,
         attributes: p.attributes,
       })),
-      suggestions: this.generateSuggestions(intent),
+      suggestions: this.generateSuggestions(products, intent),
       meta: {
         query,
         totalResults: products.length,
@@ -140,11 +140,53 @@ export class SearchService {
     return Object.keys(pineconeFilter).length > 0 ? pineconeFilter : undefined;
   }
 
-  private generateSuggestions(intent: { searchQuery: string; filters: Record<string, unknown> }): string[] {
-    const suggestions: string[] = [];
-    if (!intent.filters.category) suggestions.push(`${intent.searchQuery} in specific category`);
-    if (!intent.filters.maxPrice) suggestions.push(`${intent.searchQuery} under budget`);
-    suggestions.push(`Similar to ${intent.searchQuery}`);
-    return suggestions.slice(0, 3);
+  /**
+   * Narrowing suggestions taken from the catalogue itself: the other
+   * categories the matched products belong to. No invented phrasing — an
+   * empty list when the results give nothing real to suggest.
+   */
+  private generateSuggestions(
+    products: Array<{ category?: string | null }>,
+    intent: { filters: Record<string, unknown> },
+  ): string[] {
+    const current = String(intent.filters.category ?? '').toLowerCase();
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const p of products) {
+      const c = p.category?.trim();
+      if (!c || c.toLowerCase() === current || seen.has(c.toLowerCase())) continue;
+      seen.add(c.toLowerCase());
+      out.push(c);
+      if (out.length === 3) break;
+    }
+    return out;
+  }
+
+  /**
+   * Type-ahead: product names from this tenant's own catalogue that contain
+   * what the shopper typed. A database lookup, no model call, nothing metered.
+   */
+  async suggest(tenantId: string, q: string, limit = 5): Promise<string[]> {
+    const term = q.trim();
+    if (term.length < 2) return [];
+    const rows = await this.prisma.product.findMany({
+      where: {
+        tenantId,
+        OR: [
+          { name: { contains: term, mode: 'insensitive' } },
+          { brand: { contains: term, mode: 'insensitive' } },
+          { category: { contains: term, mode: 'insensitive' } },
+        ],
+      },
+      select: { name: true },
+      orderBy: { inStock: 'desc' },
+      take: limit * 3,
+    });
+    const names: string[] = [];
+    for (const { name } of rows) {
+      if (!names.some((n) => n.toLowerCase() === name.toLowerCase())) names.push(name);
+      if (names.length === limit) break;
+    }
+    return names;
   }
 }

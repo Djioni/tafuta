@@ -28,7 +28,7 @@ export class SearchController {
 
   @Get('suggest')
   @AllowApiKey()
-  suggest(@Req() req: any, @Query() dto: SuggestDto) {
-    return { suggestions: [`${dto.q} for men`, `${dto.q} for women`, `best ${dto.q}`] };
+  async suggest(@Req() req: any, @Query() dto: SuggestDto) {
+    return { suggestions: await this.searchService.suggest(req.tenant.id, dto.q) };
   }
 }
