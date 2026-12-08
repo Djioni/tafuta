@@ -27,6 +27,11 @@ url = "https://search.example.com/storefront/proxy"
 prefix = "apps"
 subpath = "smart-search"
 
+# Required by Shopify for public apps that run code on the online store:
+# list every external origin the theme block loads from or calls (your API).
+[network_access]
+allowed_sources = ["https://search.example.com"]
+
 [webhooks]
 api_version = "2026-07"
 
